@@ -87,6 +87,39 @@ for (const path of ['read/ch01/index.html', 'read/ch02/2-3.html', 'read/ch02/2-4
   })
 }
 
+for (const width of [1366, 320]) {
+  test(`${width}px 结构图按真实尺寸放大并可滚动阅读`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('read/ch01/index.html')
+    const image = page.locator('.mermaid-figure img')
+    await expect(image).toBeVisible({ timeout: 30_000 })
+    const diagramWidth = await image.evaluate((node: HTMLImageElement) => {
+      const svg = new DOMParser().parseFromString(decodeURIComponent(node.src.split(',')[1]), 'image/svg+xml')
+      return (svg.documentElement as unknown as SVGSVGElement).viewBox.baseVal.width
+    })
+    await image.click()
+    const dialog = page.getByRole('dialog', { name: '图示放大查看' })
+    const enlarged = dialog.locator('img')
+    await expect.poll(() => enlarged.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0)
+    const fitWidth = await enlarged.evaluate(node => node.getBoundingClientRect().width)
+    await dialog.getByRole('button', { name: '实际大小' }).click()
+    await expect.poll(() => enlarged.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(fitWidth * 1.5)
+    const actualWidth = await enlarged.evaluate(node => node.getBoundingClientRect().width)
+    expect(Math.abs(actualWidth - diagramWidth)).toBeLessThan(1)
+    const body = dialog.locator('.image-dialog-body')
+    expect(await body.evaluate(node => {
+      node.scrollLeft = node.scrollWidth
+      return node.scrollLeft > 0
+    })).toBe(true)
+    await dialog.getByRole('button', { name: '适应窗口' }).click()
+    await expect.poll(() => enlarged.evaluate(node => node.getBoundingClientRect().width)).toBeCloseTo(fitWidth, 0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+    await expect(image).toBeFocused()
+  })
+}
+
 for (const width of [320, 390]) {
   test(`${width}px 手机菜单、长表格与代码阅读`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })

@@ -27,7 +27,13 @@ function render() {
       const mermaid = (await import('mermaid')).default
       mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default', htmlLabels: false, fontFamily: 'sans-serif' })
       const { svg } = await mermaid.render('book-mermaid-' + ++sequence, decodeURIComponent(code))
-      if (current === revision) src.value = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+      // 给 SVG 明确的像素尺寸，让查看器的“实际大小”使用图本身的尺寸。
+      const element = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement
+      const { width, height } = element.viewBox.baseVal
+      if (!(width > 0 && height > 0)) throw new Error('图示尺寸无效')
+      element.setAttribute('width', String(width))
+      element.setAttribute('height', String(height))
+      if (current === revision) src.value = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(element))
     } catch {
       if (current === revision) { src.value = ''; error.value = '图示暂时无法显示，请刷新页面重试。' }
     }
