@@ -17,6 +17,8 @@
 
 ## 快速开始
 
+- **[在线阅读](https://cybermaxluo.github.io/AISecOps/)** - 支持中文搜索、章节导航与图示放大
+
 - **[前言](./docs/README.md)** - 这本书想解决什么问题、写给谁、怎么读、以及它的局限
 - [开始阅读](./chapters/) - 完整书籍内容
 - [完整目录](./docs/AISecOps_TOC.md) - 详细章节目录与阅读路径建议
@@ -216,7 +218,6 @@
 
 ### 交流与支持
 
-<div align="center">
 
 ---
 
@@ -225,5 +226,3 @@
 如果这本书对您有帮助，请给我们一个 Star ⭐
 
 ---
-
-<div align="center">

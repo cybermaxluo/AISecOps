@@ -19,3 +19,17 @@ scripts/
 __pycache__/
 .claude/
 _to_delete/
+# 阅读站依赖、生成文件与本地验证记录
+node_modules/
+website/.generated/
+website/.vitepress/book.json
+website/.vitepress/dist/
+website/.vitepress/cache/
+website/.vitepress/.temp/
+test-results/
+playwright-report/
+*.log
+*审校报告*.md
+*审查报告*.md
+FINAL_REVIEW.md
+REVIEW.md

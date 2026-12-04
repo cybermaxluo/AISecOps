@@ -1,0 +1,26 @@
+{
+  "name": "aisecops-book",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare:book": "python3 website/prepare.py",
+    "dev": "npm run prepare:book && vitepress dev website --host 127.0.0.1 --port 4197",
+    "build": "npm run prepare:book && vitepress build website && python3 website/check_build.py",
+    "preview": "vitepress preview website --host 127.0.0.1 --port 4197",
+    "test": "python3 -m unittest discover -s website/tests -p 'test_*.py'",
+    "check": "python3 website/check_publication.py && npm test",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "github-slugger": "2.0.0",
+    "markdown-it-footnote": "4.0.0",
+    "mermaid": "^11.0.0",
+    "vitepress": "1.6.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
