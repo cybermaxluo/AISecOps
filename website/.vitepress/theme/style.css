@@ -8,6 +8,7 @@
   --vp-sidebar-width: 296px;
   --vp-layout-max-width: 1536px;
   --book-soft: #f7f6fb;
+  --vp-code-copy-copied-text-content: '已复制';
   --vp-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .dark {

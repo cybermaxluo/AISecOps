@@ -14,6 +14,7 @@ export default defineConfig({
   cleanUrls: false,
   head: [ ['meta', { name: 'theme-color', content: '#6251b5' }]],
   markdown: {
+    codeCopyButtonTitle: '复制代码',
     anchor: { slugify: slug },
     headers: { slugify: slug },
     theme: { light: 'github-light', dark: 'github-dark' },
@@ -72,14 +73,29 @@ export default defineConfig({
     ],
     outline: { level: [2, 3], label: '本页目录' },
     sidebarMenuLabel: '章节目录',
+    skipToContentLabel: '跳到正文',
     returnToTopLabel: '返回顶部',
     darkModeSwitchLabel: '切换深浅色',
     lightModeSwitchTitle: '切换浅色模式',
     darkModeSwitchTitle: '切换深色模式',
     docFooter: { prev: '上一节', next: '下一节' },
+    notFound: {
+      title: '没有找到这一页',
+      quote: '链接可能已变更。你可以返回首页，通过全书目录或搜索继续阅读。',
+      linkLabel: '返回阅读首页',
+      linkText: '返回阅读首页'
+    },
     socialLinks: [{ icon: 'github', link: 'https://github.com/cybermaxluo/AISecOps' }],
     search: { provider: 'local', options: {
-      miniSearch: { options: { tokenize: (text) => Array.from(new Intl.Segmenter('zh-CN', { granularity: 'word' }).segment(text)).filter(part => part.isWordLike).map(part => part.segment) } },
+      miniSearch: {
+        options: { tokenize: (text) => Array.from(new Intl.Segmenter('zh-CN', { granularity: 'word' }).segment(text)).filter(part => part.isWordLike).map(part => part.segment) },
+        searchOptions: {
+          // 节号与版本号精确匹配，避免 1.1 被模糊匹配成 TLS 1.3。
+          fuzzy: (term) => /^\d+(?:\.\d+)+$/.test(term) ? false : 0.2,
+          prefix: (term) => !/^\d+(?:\.\d+)+$/.test(term),
+          boostDocument: (id, term) => String(id).split('#')[0].endsWith('/' + term.replace('.', '-') + '.html') ? 2 : 1
+        }
+      },
       locales: { root: { translations: {
         button: { buttonText: '搜索书中内容', buttonAriaLabel: '搜索书中内容' },
         modal: { displayDetails: '显示详情', resetButtonTitle: '清空搜索', backButtonTitle: '关闭搜索', noResultsText: '未找到相关内容', footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' } }

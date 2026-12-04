@@ -57,6 +57,28 @@ test('中文全文搜索能定位到正文', async ({ page }) => {
   await expect(page.locator('.vp-doc h1')).toContainText('自主等级')
 })
 
+test('按节号搜索优先到对应正文，技术版本查询仍指向技术内容', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: '搜索书中内容' }).click()
+  for (const [query, path] of [['1.1', '/read/ch01/1-1.html'], ['17.1', '/read/ch17/17-1.html'], ['2.3', '/read/ch02/2-3.html'], ['TLS 1.3', '/read/ch08/8-4.html']]) {
+    await page.getByRole('searchbox').fill(query)
+    const result = page.locator('.VPLocalSearchBox a').first()
+    await expect(result).toHaveAttribute('href', new RegExp(path.replaceAll('.', '\\.')), { timeout: 15_000 })
+  }
+  await page.locator('.VPLocalSearchBox a').first().click()
+  await expect(page).toHaveURL(/read\/ch08\/8-4.html#/)
+  await expect(page.locator('.vp-doc h1')).toContainText('数据加密体系')
+})
+
+test('失效页面提供中文提示并能返回阅读首页', async ({ page }) => {
+  await page.goto('404.html')
+  await expect(page.getByRole('heading', { name: '没有找到这一页' })).toBeVisible()
+  await page.getByRole('link', { name: '返回阅读首页' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('安全体系')
+  await page.getByRole('link', { name: '开始阅读', exact: true }).click()
+  await expect(page).toHaveURL(/read\/ch01\/$/)
+})
+
 test('图示支持键盘放大、原尺寸和返回焦点', async ({ page }) => {
   await page.goto('read/ch01/1-1.html')
   const image = page.locator('.vp-doc img').first()
